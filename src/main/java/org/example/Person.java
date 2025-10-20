@@ -7,6 +7,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public class Person extends JPanel {
     public static final int WIDTH = 36, HEIGHT = 60;
 
+
     private volatile int x, y;
     private volatile boolean running = true;
 
