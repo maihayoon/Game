@@ -10,9 +10,8 @@ public class StartGame extends JPanel {
     public static final int WIDTH = 1200;
     public static final int HEIGHT = 800;
 
-    // טווחים רנדומליים
-    private static final int MIN_PEOPLE = 5, MAX_PEOPLE = 10;          // כולל
-    private static final int MIN_BAGS   = 10, MAX_BAGS   = 20;         // כולל
+    private static final int MIN_PEOPLE = 5, MAX_PEOPLE = 10;
+    private static final int MIN_BAGS   = 10, MAX_BAGS   = 20;
 
     private Image backgroundImg;
     private final JFrame theBord;
@@ -25,7 +24,6 @@ public class StartGame extends JPanel {
     private JLabel scoreLabel;
     private int score = 0;
 
-    // === חיים (לבבות) ===
     private JLabel livesLabel;
     private int lives = 3;
     private long lastHitAt = 0L;
@@ -41,35 +39,28 @@ public class StartGame extends JPanel {
         setLayout(null);
         setBounds(0, 0, WIDTH, HEIGHT);
 
-        // משאית
         truck = new Truck();
         add(truck);
 
-        // --- רנדומליות: בחירת כמויות לכל ריצה ---
         int peopleCount = ThreadLocalRandom.current().nextInt(MIN_PEOPLE, MAX_PEOPLE + 1);
         int bagsCount   = ThreadLocalRandom.current().nextInt(MIN_BAGS,   MAX_BAGS   + 1);
 
-        // שקיות
         spawnBags(bagsCount);
 
-        // אנשים
         spawnPeople(peopleCount);
 
-        // תצוגת ניקוד
         scoreLabel = new JLabel("Score: 0");
         scoreLabel.setForeground(Color.WHITE);
         scoreLabel.setFont(scoreLabel.getFont().deriveFont(Font.BOLD, 20f));
         scoreLabel.setBounds(20, 20, 200, 30);
         add(scoreLabel);
 
-        // תצוגת לבבות
         livesLabel = new JLabel("❤️❤️❤️");
         livesLabel.setForeground(Color.PINK);
         livesLabel.setFont(livesLabel.getFont().deriveFont(Font.BOLD, 24f));
         livesLabel.setBounds(20, 50, 200, 30);
         add(livesLabel);
 
-        // קלט מקלדת
         setFocusable(true);
         setFocusTraversalKeysEnabled(false);
         addKeyListener(new java.awt.event.KeyAdapter() {
@@ -81,7 +72,6 @@ public class StartGame extends JPanel {
         });
         SwingUtilities.invokeLater(this::requestFocusInWindow);
 
-        // Thread התנגשויות
         startCollisionThread();
     }
 
@@ -101,7 +91,7 @@ public class StartGame extends JPanel {
             Person p = new Person(area);
             people.add(p);
             add(p);
-            p.setSpeed(1 + (i % 2)); // האטה
+            p.setSpeed(1 + (i % 2));
         }
         setComponentZOrder(truck, 0);
         revalidate();
@@ -111,11 +101,10 @@ public class StartGame extends JPanel {
     private void startCollisionThread() {
         collisionThread = new Thread(() -> {
             try {
-                final int frameMs = 16; // ~60fps
+                final int frameMs = 16;
                 while (running) {
                     Rectangle truckBounds = truck.getBounds();
 
-                    // איסוף שקיות שנאספו
                     List<GarbageBag> toRemove = new ArrayList<>();
                     for (GarbageBag b : new ArrayList<>(garbageBags)) {
                         if (truckBounds.intersects(b.getBounds())) {
@@ -123,7 +112,6 @@ public class StartGame extends JPanel {
                         }
                     }
 
-                    // זיהוי פגיעה באדם
                     Person hitPerson = null;
                     long now = System.currentTimeMillis();
                     if (now - lastHitAt >= HIT_COOLDOWN_MS) {
@@ -154,16 +142,14 @@ public class StartGame extends JPanel {
                             scoreLabel.setText("Score: " + score);
 
                             if (garbageBags.isEmpty()) {
-                                // קודם נצייר מחדש כדי שהשקית האחרונה תיעלם
                                 revalidate();
                                 repaint();
 
-                                // השהייה קצרה לפני הצגת הודעת הניצחון
                                 new javax.swing.Timer(150, e2 -> winGame()) {{
                                     setRepeats(false);
                                     start();
                                 }};
-                                return; // לא להמשיך אחרי ניצחון
+                                return;
                             }
 
                             revalidate();
@@ -204,7 +190,6 @@ public class StartGame extends JPanel {
         livesLabel.setText(sb.toString());
     }
 
-    // === הודעת ניצחון ===
     private void winGame() {
         if (!running) return;
         running = false;
@@ -237,7 +222,6 @@ public class StartGame extends JPanel {
         }
     }
 
-    // === הודעת הפסד עם שלוש אפשרויות ===
     private void gameOver() {
         if (!running) return;
         running = false;
@@ -278,7 +262,6 @@ public class StartGame extends JPanel {
         }
     }
 
-    // === התחלה מחדש של המשחק ===
     private void restartGame() {
         SwingUtilities.invokeLater(() -> {
             theBord.getContentPane().removeAll();

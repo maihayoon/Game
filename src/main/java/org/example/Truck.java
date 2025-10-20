@@ -60,7 +60,7 @@ public class Truck extends JPanel {
     private void startMovementThread() {
         mover = new Thread(() -> {
             try {
-                final int frameMs = 16; // ~60 FPS
+                final int frameMs = 16;
                 while (running) {
                     int dx = (right ? speed : 0) - (left ? speed : 0);
                     int dy = (down  ? speed : 0) - (up   ? speed : 0);

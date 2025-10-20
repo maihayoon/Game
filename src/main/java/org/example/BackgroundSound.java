@@ -5,11 +5,11 @@ import java.io.IOException;
 import java.net.URL;
 
 public class BackgroundSound {
-    private static Clip clip; // סטטי — כך שכל המחלקות ישתפו את אותו הסאונד
-    private static boolean isPlaying = false; // נוודא שלא מתחילים פעמיים
+    private static Clip clip;
+    private static boolean isPlaying = false;
 
     public BackgroundSound(String soundFileName) {
-        if (clip != null) return; // אם כבר טענו — לא נטען שוב
+        if (clip != null) return;
 
         try {
             URL soundURL = getClass().getResource("/aspose_8_Bit_Go!_Action_Video_Game_Rock_Music_by_HeatleyB.wav" );

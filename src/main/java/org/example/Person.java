@@ -22,7 +22,6 @@ public class Person extends JPanel {
     public Person(Rectangle moveArea) {
         this.moveBounds = new Rectangle(moveArea);
 
-        // מיקום התחלתי רנדומלי בתוך התחום
         this.x = ThreadLocalRandom.current().nextInt(
                 moveBounds.x, moveBounds.x + Math.max(1, moveBounds.width - WIDTH));
         this.y = ThreadLocalRandom.current().nextInt(
@@ -36,19 +35,16 @@ public class Person extends JPanel {
         startMovementThread();
     }
 
-    /** לא חובה, אבל שימושי אם תרצי לשנות תחום תנועה בהמשך */
     public void setMovementBounds(Rectangle r) {
         this.moveBounds = new Rectangle(r);
         clampToBounds();
         applyBoundsOnEDT();
     }
 
-    /** מהירות הליכה (פיקסלים לפריים) */
     public void setSpeed(int speed) {
         this.speed = Math.max(1, speed);
     }
 
-    /** עצירה נקייה של ה-Thread */
     public void stop() {
         running = false;
         if (mover != null) mover.interrupt();
@@ -57,28 +53,24 @@ public class Person extends JPanel {
     private void startMovementThread() {
         mover = new Thread(() -> {
             try {
-                final int frameMs = 16; // ~60fps
+                final int frameMs = 16;
 
-                // כיוון התחלתי פעם אחת (אם עוד לא נקבע)
                 if (dx == 0) dx = ThreadLocalRandom.current().nextBoolean() ? 1 : -1;
-                dy = 0; // אופקי בלבד
+                dy = 0;
 
                 while (running) {
-                    // תנועה אופקית בלבד
                     x += dx * speed;
 
-                    // באונס בקצוות האופקיים
                     int minX = moveBounds.x;
                     int maxX = moveBounds.x + moveBounds.width - WIDTH;
                     if (x < minX) {
                         x = minX;
-                        dx = 1;   // פנה ימינה
+                        dx = 1;
                     } else if (x > maxX) {
                         x = maxX;
-                        dx = -1;  // פנה שמאלה
+                        dx = -1;
                     }
 
-                    // y לא זז – רק מבטיחים שהוא חוקי
                     int minY = moveBounds.y;
                     int maxY = moveBounds.y + moveBounds.height - HEIGHT;
                     if (y < minY) y = minY;
@@ -103,14 +95,6 @@ public class Person extends JPanel {
         }
         dy=0;
 
-//        // בוחרים dx,dy מתוך {-1,0,1} למעט (0,0)
-//        int ndx, ndy;
-//        do {
-//            ndx = ThreadLocalRandom.current().nextInt(-1, 2);
-//            ndy = ThreadLocalRandom.current().nextInt(-1, 2);
-//        } while (ndx == 0 && ndy == 0);
-//        dx = ndx;
-//        dy = ndy;
     }
 
     private void clampToBounds() {

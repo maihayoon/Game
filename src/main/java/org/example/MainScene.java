@@ -18,10 +18,8 @@ public class MainScene extends JPanel {
         setLayout(null);
         setBounds(0, 0, WIDTH, HEIGHT);
 
-        // רקע גרפי
         backgroundImage = new ImageIcon(getClass().getResource("/MainScene.png")).getImage();
 
-        // מפעיל את המוזיקה הגלובלית (אם עדיין לא פועלת)
         BackgroundSound bgSound = new BackgroundSound("aspose_8_Bit_Go!_Action_Video_Game_Rock_Music_by_HeatleyB.wav");
         bgSound.playLoop();
 
